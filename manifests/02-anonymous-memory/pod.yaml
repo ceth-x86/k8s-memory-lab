@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exp2-anonymous-memory
+  namespace: k8s-memory-lab
+  labels:
+    app.kubernetes.io/part-of: k8s-memory-lab
+    lab.k8s.io/experiment: "02"
+spec:
+  restartPolicy: Never
+  containers:
+    - name: memory-lab
+      image: memory-lab:dev
+      imagePullPolicy: Never
+      args: ["anon", "--total=192Mi", "--step=8Mi", "--interval=300ms", "--hold"]
+      resources:
+        requests:
+          memory: 64Mi
+        limits:
+          memory: 384Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]

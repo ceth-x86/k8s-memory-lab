@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exp3-page-cache
+  namespace: k8s-memory-lab
+  labels:
+    app.kubernetes.io/part-of: k8s-memory-lab
+    lab.k8s.io/experiment: "03"
+spec:
+  restartPolicy: Never
+  securityContext:
+    fsGroup: 10001
+  containers:
+    - name: memory-lab
+      image: memory-lab:dev
+      imagePullPolicy: Never
+      args: ["file-read", "--file=/data/test.bin", "--size=256Mi", "--hold"]
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 384Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      emptyDir: {}

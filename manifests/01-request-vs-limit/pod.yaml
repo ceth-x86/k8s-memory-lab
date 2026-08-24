@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exp1-request-vs-limit
+  namespace: k8s-memory-lab
+  labels:
+    app.kubernetes.io/part-of: k8s-memory-lab
+    lab.k8s.io/experiment: "01"
+spec:
+  restartPolicy: Never
+  containers:
+    - name: memory-lab
+      image: memory-lab:dev
+      imagePullPolicy: Never
+      args: ["anon", "--total=300Mi", "--step=10Mi", "--interval=250ms", "--hold"]
+      resources:
+        requests:
+          memory: 100Mi
+        limits:
+          memory: 500Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]

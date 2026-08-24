@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exp5-memory-events
+  namespace: k8s-memory-lab
+  labels:
+    app.kubernetes.io/part-of: k8s-memory-lab
+    lab.k8s.io/experiment: "05"
+spec:
+  restartPolicy: Always
+  containers:
+    - name: memory-lab
+      image: memory-lab:dev
+      imagePullPolicy: Never
+      command: ["/bin/sh", "-c"]
+      args: ["echo '20-second inspection window'; sleep 20; exec /usr/local/bin/memory-lab anon --step=4Mi --interval=250ms"]
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]

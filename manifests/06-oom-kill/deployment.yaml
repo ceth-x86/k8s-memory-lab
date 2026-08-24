@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exp6-oom-kill
+  namespace: k8s-memory-lab
+  labels:
+    app.kubernetes.io/part-of: k8s-memory-lab
+    lab.k8s.io/experiment: "06"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: exp6-oom-kill
+  template:
+    metadata:
+      labels:
+        app: exp6-oom-kill
+        app.kubernetes.io/part-of: k8s-memory-lab
+        lab.k8s.io/experiment: "06"
+    spec:
+      containers:
+        - name: memory-lab
+          image: memory-lab:dev
+          imagePullPolicy: Never
+          args: ["anon", "--step=8Mi", "--interval=250ms"]
+          resources:
+            requests:
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

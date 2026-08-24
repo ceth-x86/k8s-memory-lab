@@ -1,0 +1,27 @@
+# Apply only to the dedicated k8s-memory-pressure cluster described in docs/experiments.md.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exp9-eviction-candidate
+  namespace: k8s-memory-lab
+  labels:
+    app.kubernetes.io/part-of: k8s-memory-lab
+    lab.k8s.io/experiment: "09"
+spec:
+  restartPolicy: Never
+  tolerations:
+    - key: node.kubernetes.io/memory-pressure
+      operator: Exists
+      effect: NoSchedule
+  containers:
+    - name: memory-lab
+      image: memory-lab:dev
+      imagePullPolicy: Never
+      args: ["anon", "--total=32Mi", "--hold"]
+      resources:
+        requests:
+          memory: 8Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]

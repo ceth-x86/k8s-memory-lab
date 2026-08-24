@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: exp4-reclaim
+  namespace: k8s-memory-lab
+  labels:
+    app.kubernetes.io/part-of: k8s-memory-lab
+    lab.k8s.io/experiment: "04"
+spec:
+  restartPolicy: Never
+  securityContext:
+    fsGroup: 10001
+  containers:
+    - name: memory-lab
+      image: memory-lab:dev
+      imagePullPolicy: Never
+      args:
+        - mixed
+        - --file=/data/test.bin
+        - --file-size=160Mi
+        - --anon=220Mi
+        - --step=8Mi
+        - --interval=750ms
+        - --hold
+      resources:
+        requests:
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      emptyDir: {}
